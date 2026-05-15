@@ -16,37 +16,26 @@ void ThreadPool<T>::doWork()
 {
     while(true)
     {
-        unique_lock<mutex> ul(m_mutex);
-        m_cond.wait(ul, [&] () {
-            return m_jobQueue.size() > 0 || (m_killAll && m_jobQueue.empty());
-            });
-        
-        if(m_killAll && m_jobQueue.empty())
-            return;
-        
         T task;
         bool isPopFlag = m_jobQueue.pop(task);
-        ul.unlock();
-        if(isPopFlag)
-            task.performTask();
+
+        if(!isPopFlag)
+            break;
+        task.performTask();
     }
 }
 
 template<typename T>
 void ThreadPool<T>::insertJob(const T & task)
 {
-    {
-        lock_guard<mutex> queueLock(m_mutex);
-        m_jobQueue.push(task);
-    }
-    m_cond.notify_one();
+    m_jobQueue.push(task);
 }
 
 template<typename T>
 ThreadPool<T>::~ThreadPool()
 {
-    m_killAll = true;
-    m_cond.notify_all();
+    m_jobQueue.stop();
+    
     for(auto &threadObj : m_workerThread)
     {
         if(threadObj.joinable())
