@@ -26,10 +26,11 @@ class Task
         Task(){}
         explicit Task(int data):m_data(data)
         {}
-        void performTask()
+        int performTask()
         {
             cout<< m_data << endl;
             std::this_thread::sleep_for(std::chrono::seconds(1));
+            return m_data;
         }
 };
 

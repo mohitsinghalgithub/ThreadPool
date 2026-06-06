@@ -17,11 +17,20 @@ class ThreadSafeQueue
 
 public:
     ThreadSafeQueue(){m_stop = false;}
-    void push(const T & data)
+    void push(T && data)
     {
         {
             scoped_lock<mutex> lock(m_xt);
             m_queue.emplace(std::move(data));
+        }
+        m_cv.notify_one();
+    }
+
+    void push(const T & data)
+    {
+        {
+            scoped_lock<mutex> lock(m_xt);
+            m_queue.emplace(data);
         }
         m_cv.notify_one();
     }

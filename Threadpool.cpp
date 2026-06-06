@@ -21,7 +21,8 @@ void ThreadPool<T>::doWork()
 
         if(!isPopFlag)
             break;
-        task.performTask();
+        int result = task.performTask();
+        
     }
 }
 
@@ -53,7 +54,7 @@ int main()
 
     for(int i=0; i < 10; i++)
         pool.insertJob(Task(i));
-    
+    cout<<"mail thread contnue to execute: " << std::endl;
     return 0;
 }
 
